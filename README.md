@@ -28,6 +28,16 @@ Then open http://localhost:3000
 
 Downloaded files are saved to `downloads/` and served at `/files/<name>`.
 
+## Deploying (Render.com)
+
+This repo includes a `Dockerfile` (installs Node, yt-dlp, and ffmpeg) and a `render.yaml` blueprint.
+
+1. Push this repo to GitHub (already done if you're reading this on GitHub).
+2. On [render.com](https://render.com), sign in and click **New +** → **Blueprint**, then select this repo. Render will read `render.yaml` and configure a free Docker web service automatically.
+   - Alternatively: **New +** → **Web Service** → select the repo → Render auto-detects the `Dockerfile`.
+3. Deploy. Render assigns a public URL like `https://youtube-downloader-xxxx.onrender.com`.
+4. Free tier notes: the service spins down after inactivity, so the first request after idling takes ~30s to wake up. Downloaded files live on ephemeral disk and are lost on redeploy/restart.
+
 ## Notes
 
 - Only use this for videos you have the right to download; downloading YouTube content may violate YouTube's Terms of Service depending on your use case.
