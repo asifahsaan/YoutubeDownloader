@@ -110,7 +110,7 @@ function startDownload() {
   const ws = new WebSocket(`${proto}://${location.host}/ws`);
 
   ws.addEventListener('open', () => {
-    ws.send(JSON.stringify({ url: currentUrl, mode, height }));
+    ws.send(JSON.stringify({ url: currentUrl, mode, height, title: currentInfo && currentInfo.title }));
   });
 
   ws.addEventListener('message', (event) => {

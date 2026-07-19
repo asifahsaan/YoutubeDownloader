@@ -4,6 +4,8 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const stats = require('./lib/stats');
+const adminAuth = require('./lib/adminAuth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +23,15 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+
+// Track visits to the main page only (not every asset/API request)
+app.use((req, res, next) => {
+  if (req.method === 'GET' && (req.path === '/' || req.path === '/index.html')) {
+    stats.trackVisit(req, res);
+  }
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/files', express.static(DOWNLOADS_DIR));
 
@@ -99,8 +110,32 @@ app.post('/api/info', infoLimiter, (req, res) => {
   });
 });
 
+const adminLoginLimiter = makeRateLimiter(15 * 60 * 1000, 10); // 10 attempts / 15 min / IP
+
+app.post('/api/admin/login', adminLoginLimiter, (req, res) => {
+  const { password } = req.body || {};
+  const token = adminAuth.login(password || '');
+  if (!token) return res.status(401).json({ error: 'Incorrect password.' });
+  res.setHeader('Set-Cookie', adminAuth.cookieHeader(token));
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  const cookies = stats.parseCookies(req);
+  adminAuth.logout(cookies.qt_admin);
+  res.setHeader('Set-Cookie', adminAuth.clearCookieHeader());
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/stats', adminAuth.requireAdmin, (req, res) => {
+  res.json(stats.getStats());
+});
+
 const server = app.listen(PORT, () => {
   console.log(`QuickTube running at http://localhost:${PORT}`);
+  if (!process.env.ADMIN_PASSWORD) {
+    console.warn('ADMIN_PASSWORD is not set — /admin login will be disabled until it is.');
+  }
 });
 
 // Delete downloaded files older than 1 hour so disk usage doesn't grow unbounded
@@ -133,7 +168,7 @@ wss.on('connection', (ws, req) => {
       return ws.send(JSON.stringify({ type: 'error', message: 'Invalid request.' }));
     }
 
-    const { url, mode, height } = msg; // mode: 'video' | 'audio'
+    const { url, mode, height, title } = msg; // mode: 'video' | 'audio'
     if (!url || !isValidYoutubeUrl(url)) {
       return ws.send(JSON.stringify({ type: 'error', message: 'Invalid YouTube URL.' }));
     }
@@ -203,6 +238,11 @@ wss.on('connection', (ws, req) => {
         return ws.send(JSON.stringify({ type: 'error', message: 'Download failed.' }));
       }
       const filename = path.basename(finalFile);
+      stats.logDownload({
+        title: (title || filename).slice(0, 200),
+        mode: mode === 'audio' ? 'audio' : 'video',
+        quality: mode === 'audio' ? 'MP3' : `${Number(height) || 1080}p`,
+      });
       ws.send(
         JSON.stringify({
           type: 'done',

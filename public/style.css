@@ -57,9 +57,9 @@ body {
 .container {
   flex: 1;
   width: 100%;
-  max-width: 640px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 48px 20px 80px;
+  padding: 48px 24px 80px;
 }
 
 h1 {
@@ -236,15 +236,39 @@ select {
   line-height: 1.4;
 }
 
-.history-section { margin-top: 40px; }
+.history-section {
+  margin-top: 40px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.history-section summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.history-section summary::-webkit-details-marker { display: none; }
+
+.history-section summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.history-section[open] summary::before {
+  transform: rotate(90deg);
+}
 
 .history-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
+  margin-top: 12px;
 }
-
-.history-header h3 { margin: 0; font-size: 15px; color: var(--muted); }
 
 .history-header button {
   background: transparent;

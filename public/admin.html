@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuickTube Admin</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <img src="favicon.svg" alt="" class="brand-icon" />
+      <span class="brand-name">QuickTube Admin</span>
+    </div>
+    <button id="logoutBtn" class="header-link hidden">Log out</button>
+  </header>
+
+  <main class="container">
+    <section id="loginView">
+      <h1>Admin Login</h1>
+      <p class="subtitle">Enter the admin password to view site stats.</p>
+      <form id="loginForm" class="input-row">
+        <input id="passwordInput" type="password" placeholder="Password" autocomplete="current-password" />
+        <button type="submit">Log in</button>
+      </form>
+      <p id="loginError" class="error hidden" role="alert"></p>
+    </section>
+
+    <section id="dashboardView" class="hidden">
+      <h1>Dashboard</h1>
+      <div class="stat-row">
+        <div class="stat-card">
+          <span class="stat-value" id="totalVisits">0</span>
+          <span class="stat-label">Total page views</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="uniqueVisitors">0</span>
+          <span class="stat-label">Unique visitors</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="totalDownloads">0</span>
+          <span class="stat-label">Downloads logged</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">Recent downloads</h3>
+      <ul id="downloadsList" class="downloads-list"></ul>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

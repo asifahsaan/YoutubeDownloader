@@ -30,13 +30,29 @@ Then open http://localhost:3000
 
 Downloaded files are saved to `downloads/` and served at `/files/<name>`.
 
+Each visitor also gets a private **My Downloads** list (collapsed by default, under the main flow) — it's stored in their own browser's `localStorage`, so no one else can see it.
+
+## Admin dashboard
+
+Visit `/admin.html` to see site-wide stats: total page views, unique visitors, and a log of every download (title, quality, time). This is separate from — and not visible in — the public page.
+
+Protect it by setting an `ADMIN_PASSWORD` environment variable before starting the server:
+
+```
+# PowerShell
+$env:ADMIN_PASSWORD = "your-password-here"
+npm start
+```
+
+If `ADMIN_PASSWORD` isn't set, `/admin.html` login is disabled (server logs a warning on startup). Stats are stored in `data/stats.json` (gitignored) and persist across restarts, but are lost on redeploy on ephemeral hosts like Render's free tier.
+
 ## Deploying (Render.com)
 
 This repo includes a `Dockerfile` (installs Node, yt-dlp, and ffmpeg) and a `render.yaml` blueprint.
 
 1. Push this repo to GitHub (already done if you're reading this on GitHub).
-2. On [render.com](https://render.com), sign in and click **New +** → **Blueprint**, then select this repo. Render will read `render.yaml` and configure a free Docker web service automatically.
-   - Alternatively: **New +** → **Web Service** → select the repo → Render auto-detects the `Dockerfile`.
+2. On [render.com](https://render.com), sign in and click **New +** → **Blueprint**, then select this repo. Render will read `render.yaml` and configure a free Docker web service automatically — it will prompt you to enter a value for `ADMIN_PASSWORD` during setup.
+   - Alternatively: **New +** → **Web Service** → select the repo → Render auto-detects the `Dockerfile`. Set `ADMIN_PASSWORD` manually under the service's **Environment** tab.
 3. Deploy. Render assigns a public URL like `https://youtube-downloader-xxxx.onrender.com`.
 4. Free tier notes: the service spins down after inactivity, so the first request after idling takes ~30s to wake up. Downloaded files live on ephemeral disk and are lost on redeploy/restart.
 
