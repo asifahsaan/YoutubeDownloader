@@ -9,47 +9,105 @@
 <link rel="stylesheet" href="style.css" />
 <link rel="stylesheet" href="admin.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="brand">
-      <img src="favicon.svg" alt="" class="brand-icon" />
-      <span class="brand-name">QuickTube Admin</span>
-    </div>
-    <button id="logoutBtn" class="header-link hidden">Log out</button>
-  </header>
+<body id="adminBody" class="admin-body login-mode">
 
-  <main class="container">
-    <section id="loginView">
-      <h1>Admin Login</h1>
-      <p class="subtitle">Enter the admin password to view site stats.</p>
-      <form id="loginForm" class="input-row">
-        <input id="passwordInput" type="password" placeholder="Password" autocomplete="current-password" />
-        <button type="submit">Log in</button>
-      </form>
+  <!-- Login screen -->
+  <section id="loginView" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand">
+        <img src="favicon.svg" alt="" class="brand-icon" />
+        <span class="brand-name">QuickTube</span>
+      </div>
+      <h1>Admin sign-in</h1>
+      <p class="subtitle">Restricted area. Enter the admin password to continue.</p>
+
+      <label for="passwordInput" class="field-label">Password</label>
+      <div class="password-field">
+        <input id="passwordInput" type="password" placeholder="Enter password" autocomplete="current-password" required />
+        <button type="button" id="togglePassword" class="toggle-password" aria-label="Show password">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
       <p id="loginError" class="error hidden" role="alert"></p>
-    </section>
 
-    <section id="dashboardView" class="hidden">
+      <button type="submit" id="loginSubmit" class="login-submit">Sign in</button>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="dashboardView">
+    <header class="admin-topbar">
+      <div class="brand">
+        <img src="favicon.svg" alt="" class="brand-icon" />
+        <span class="brand-name">QuickTube <span class="muted">Admin</span></span>
+      </div>
+      <div class="topbar-actions">
+        <span id="lastUpdated" class="muted small"></span>
+        <button id="refreshBtn" class="icon-btn" aria-label="Refresh" title="Refresh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <a href="/" class="header-link">View site</a>
+        <button id="logoutBtn" class="header-link">Log out</button>
+      </div>
+    </header>
+
+    <main class="container">
       <h1>Dashboard</h1>
+      <p class="subtitle">Live stats for QuickTube. Not visible to regular visitors.</p>
+
       <div class="stat-row">
         <div class="stat-card">
-          <span class="stat-value" id="totalVisits">0</span>
-          <span class="stat-label">Total page views</span>
+          <div class="stat-icon views">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="totalVisits">0</span>
+            <span class="stat-label">Total page views</span>
+          </div>
         </div>
         <div class="stat-card">
-          <span class="stat-value" id="uniqueVisitors">0</span>
-          <span class="stat-label">Unique visitors</span>
+          <div class="stat-icon visitors">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="uniqueVisitors">0</span>
+            <span class="stat-label">Unique visitors</span>
+          </div>
         </div>
         <div class="stat-card">
-          <span class="stat-value" id="totalDownloads">0</span>
-          <span class="stat-label">Downloads logged</span>
+          <div class="stat-icon downloads">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="totalDownloads">0</span>
+            <span class="stat-label">Downloads logged</span>
+          </div>
         </div>
       </div>
 
-      <h3 class="section-title">Recent downloads</h3>
-      <ul id="downloadsList" class="downloads-list"></ul>
-    </section>
-  </main>
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Recent downloads</h3>
+          <input id="searchInput" type="text" placeholder="Filter by title..." class="search-input" />
+        </div>
+        <div class="table-wrap">
+          <table class="downloads-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Quality</th>
+                <th>When</th>
+              </tr>
+            </thead>
+            <tbody id="downloadsBody"></tbody>
+          </table>
+          <p id="downloadsEmpty" class="empty hidden">No downloads logged yet.</p>
+        </div>
+      </div>
+    </main>
+  </div>
 
   <script src="admin.js"></script>
 </body>

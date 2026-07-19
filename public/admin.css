@@ -1,8 +1,142 @@
+.admin-body {
+  min-height: 100vh;
+}
+
+/* ---------- Login screen ---------- */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(230, 33, 23, 0.12), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(230, 33, 23, 0.08), transparent 40%),
+    var(--bg);
+}
+
+.admin-body:not(.login-mode) .login-screen { display: none; }
+.admin-body.login-mode #dashboardView { display: none; }
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.login-brand .brand-icon { width: 22px; height: 22px; border-radius: 6px; }
+.login-brand .brand-name { font-weight: 700; font-size: 16px; }
+
+.login-card h1 {
+  font-size: 22px;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+
+.login-card .subtitle {
+  margin: 0 0 24px;
+  font-size: 13px;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.password-field {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.password-field input {
+  width: 100%;
+  padding: 12px 42px 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.password-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.toggle-password {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 8px;
+  color: var(--muted);
+  display: flex;
+}
+
+.toggle-password:hover { background: transparent; color: var(--text); }
+
+.login-submit {
+  width: 100%;
+}
+
+.login-submit:disabled { opacity: 0.6; }
+
+/* ---------- Dashboard ---------- */
+.admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.small { font-size: 12px; }
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover { background: var(--card); color: var(--text); }
+.icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .stat-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin: 24px 0 40px;
+  margin: 24px 0 32px;
 }
 
 .stat-card {
@@ -11,64 +145,133 @@
   border-radius: 12px;
   padding: 20px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 14px;
 }
 
-.stat-value {
-  font-size: 28px;
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon.views { background: rgba(96, 165, 250, 0.15); color: #60a5fa; }
+.stat-icon.visitors { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+.stat-icon.downloads { background: rgba(230, 33, 23, 0.15); color: var(--accent); }
+
+.stat-card .stat-value {
+  display: block;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.stat-label {
+.stat-card .stat-label {
+  display: block;
   font-size: 13px;
   color: var(--muted);
 }
 
-.section-title {
-  margin: 0 0 12px;
-  font-size: 15px;
-  color: var(--muted);
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.downloads-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.downloads-list li {
+.panel-header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
+  align-items: center;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.search-input {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  width: 200px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.downloads-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 14px;
 }
 
-.downloads-list li .dl-title {
+.downloads-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.downloads-table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.downloads-table tr:last-child td { border-bottom: none; }
+
+.downloads-table .dl-title {
+  max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  flex: 1;
-  min-width: 0;
 }
 
-.downloads-list li .dl-meta {
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge.video { background: rgba(96, 165, 250, 0.15); color: #60a5fa; }
+.badge.audio { background: rgba(230, 33, 23, 0.15); color: var(--accent); }
+
+.downloads-table .dl-time { color: var(--muted); white-space: nowrap; }
+
+.empty {
   color: var(--muted);
   font-size: 13px;
-  white-space: nowrap;
+  padding: 24px 20px;
+  text-align: center;
 }
 
-.downloads-list .empty {
-  color: var(--muted);
-  font-size: 13px;
-  padding: 10px 0;
-}
-
-@media (max-width: 560px) {
-  .stat-row {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 640px) {
+  .stat-row { grid-template-columns: 1fr; }
+  .panel-header { flex-direction: column; align-items: stretch; }
+  .search-input { width: 100%; }
+  .admin-topbar { flex-wrap: wrap; gap: 10px; }
 }
