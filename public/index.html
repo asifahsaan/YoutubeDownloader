@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YouTube Downloader</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>YouTube Downloader</h1>
+    <p class="subtitle">Paste a YouTube link, pick a quality, download.</p>
+
+    <div class="input-row">
+      <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+      <button id="fetchBtn">Fetch</button>
+    </div>
+
+    <p id="errorMsg" class="error hidden"></p>
+
+    <div id="videoCard" class="video-card hidden">
+      <img id="thumbnail" alt="thumbnail" />
+      <div class="video-meta">
+        <h2 id="videoTitle"></h2>
+        <p id="videoUploader" class="muted"></p>
+
+        <div class="options">
+          <label for="qualitySelect">Quality</label>
+          <select id="qualitySelect"></select>
+          <button id="downloadBtn">Download</button>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap hidden">
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <span id="progressLabel">0%</span>
+        </div>
+
+        <a id="resultLink" class="result-link hidden" href="#" download>Click to save file</a>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="history-header">
+        <h3>Download History</h3>
+        <button id="clearHistoryBtn">Clear</button>
+      </div>
+      <ul id="historyList"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
