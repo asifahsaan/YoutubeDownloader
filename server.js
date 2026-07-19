@@ -11,11 +11,44 @@ const DOWNLOADS_DIR = path.join(__dirname, 'downloads');
 
 if (!fs.existsSync(DOWNLOADS_DIR)) fs.mkdirSync(DOWNLOADS_DIR);
 
+app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/files', express.static(DOWNLOADS_DIR));
 
 const RESOLUTIONS = [2160, 1440, 1080, 720, 480, 360, 240, 144];
+
+// --- simple in-memory rate limiting (per-IP, sliding window) ---
+function makeRateLimiter(windowMs, max) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const key = req.ip;
+    const now = Date.now();
+    const timestamps = (hits.get(key) || []).filter((t) => now - t < windowMs);
+    if (timestamps.length >= max) {
+      return res.status(429).json({ error: 'Too many requests. Please slow down and try again shortly.' });
+    }
+    timestamps.push(now);
+    hits.set(key, timestamps);
+    next();
+  };
+}
+
+const infoLimiter = makeRateLimiter(5 * 60 * 1000, 20); // 20 lookups / 5 min / IP
+
+// Cap simultaneous downloads so a shared free instance can't be overwhelmed
+const MAX_CONCURRENT_DOWNLOADS = 3;
+const activeDownloadsByIp = new Map();
+let activeDownloadsTotal = 0;
+const MAX_DOWNLOADS_PER_IP = 1;
 
 function isValidYoutubeUrl(url) {
   try {
@@ -27,7 +60,7 @@ function isValidYoutubeUrl(url) {
 }
 
 // Fetch video metadata + available resolutions
-app.post('/api/info', (req, res) => {
+app.post('/api/info', infoLimiter, (req, res) => {
   const { url } = req.body || {};
   if (!url || !isValidYoutubeUrl(url)) {
     return res.status(400).json({ error: 'Please provide a valid YouTube URL.' });
@@ -67,12 +100,31 @@ app.post('/api/info', (req, res) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`YouTube Downloader running at http://localhost:${PORT}`);
+  console.log(`QuickTube running at http://localhost:${PORT}`);
 });
+
+// Delete downloaded files older than 1 hour so disk usage doesn't grow unbounded
+const FILE_MAX_AGE_MS = 60 * 60 * 1000;
+setInterval(() => {
+  fs.readdir(DOWNLOADS_DIR, (err, files) => {
+    if (err) return;
+    const now = Date.now();
+    files.forEach((file) => {
+      if (file === '.gitkeep') return;
+      const filePath = path.join(DOWNLOADS_DIR, file);
+      fs.stat(filePath, (err, stats) => {
+        if (err) return;
+        if (now - stats.mtimeMs > FILE_MAX_AGE_MS) fs.unlink(filePath, () => {});
+      });
+    });
+  });
+}, 15 * 60 * 1000);
 
 const wss = new WebSocketServer({ server, path: '/ws' });
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
+  const ip = req.socket.remoteAddress;
+
   ws.on('message', (raw) => {
     let msg;
     try {
@@ -85,6 +137,25 @@ wss.on('connection', (ws) => {
     if (!url || !isValidYoutubeUrl(url)) {
       return ws.send(JSON.stringify({ type: 'error', message: 'Invalid YouTube URL.' }));
     }
+
+    const ipActive = activeDownloadsByIp.get(ip) || 0;
+    if (ipActive >= MAX_DOWNLOADS_PER_IP) {
+      return ws.send(JSON.stringify({ type: 'error', message: 'You already have a download in progress. Please wait for it to finish.' }));
+    }
+    if (activeDownloadsTotal >= MAX_CONCURRENT_DOWNLOADS) {
+      return ws.send(JSON.stringify({ type: 'error', message: 'Server is busy right now. Please try again in a moment.' }));
+    }
+    activeDownloadsByIp.set(ip, ipActive + 1);
+    activeDownloadsTotal += 1;
+    let slotReleased = false;
+    const releaseSlot = () => {
+      if (slotReleased) return;
+      slotReleased = true;
+      activeDownloadsTotal -= 1;
+      const current = activeDownloadsByIp.get(ip) || 1;
+      if (current <= 1) activeDownloadsByIp.delete(ip);
+      else activeDownloadsByIp.set(ip, current - 1);
+    };
 
     const id = crypto.randomBytes(6).toString('hex');
     const outputTemplate = path.join(DOWNLOADS_DIR, `${id}-%(title)s.%(ext)s`);
@@ -127,6 +198,7 @@ wss.on('connection', (ws) => {
     });
 
     proc.on('close', (code) => {
+      releaseSlot();
       if (code !== 0 || !finalFile) {
         return ws.send(JSON.stringify({ type: 'error', message: 'Download failed.' }));
       }
@@ -142,6 +214,7 @@ wss.on('connection', (ws) => {
 
     ws.on('close', () => {
       if (proc.exitCode === null) proc.kill();
+      releaseSlot();
     });
   });
 });

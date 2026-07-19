@@ -3,20 +3,36 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>YouTube Downloader</title>
+<title>QuickTube — Download YouTube Videos & Audio</title>
+<meta name="description" content="Paste a YouTube link, pick a quality, and download the video or extract MP3 audio. Fast, free, no sign-up." />
+<meta name="theme-color" content="#0f1115" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="QuickTube — Download YouTube Videos & Audio" />
+<meta property="og:description" content="Paste a YouTube link, pick a quality, and download the video or extract MP3 audio." />
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>YouTube Downloader</h1>
-    <p class="subtitle">Paste a YouTube link, pick a quality, download.</p>
+  <header class="site-header">
+    <div class="brand">
+      <img src="favicon.svg" alt="" class="brand-icon" />
+      <span class="brand-name">QuickTube</span>
+    </div>
+    <a class="header-link" href="https://github.com/asifahsaan/YoutubeDownloader" target="_blank" rel="noopener">GitHub</a>
+  </header>
+
+  <main class="container">
+    <h1>Download YouTube videos & audio</h1>
+    <p class="subtitle">Paste a link, pick a quality, download. No sign-up, no watermark.</p>
 
     <div class="input-row">
-      <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+      <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
       <button id="fetchBtn">Fetch</button>
     </div>
 
-    <p id="errorMsg" class="error hidden"></p>
+    <p id="errorMsg" class="error hidden" role="alert"></p>
 
     <div id="videoCard" class="video-card hidden">
       <img id="thumbnail" alt="thumbnail" />
@@ -41,6 +57,24 @@
       </div>
     </div>
 
+    <section class="how-it-works" aria-label="How it works">
+      <div class="step">
+        <span class="step-num">1</span>
+        <h3>Paste the link</h3>
+        <p>Drop in any YouTube video URL and hit Fetch.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <h3>Pick a quality</h3>
+        <p>Choose a resolution, or grab audio-only as MP3.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <h3>Download</h3>
+        <p>Watch live progress, then save the file to your device.</p>
+      </div>
+    </section>
+
     <div class="history-section">
       <div class="history-header">
         <h3>Download History</h3>
@@ -48,7 +82,12 @@
       </div>
       <ul id="historyList"></ul>
     </div>
-  </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by <strong>Asif Ahsaan</strong> · <a href="https://github.com/asifahsaan/YoutubeDownloader" target="_blank" rel="noopener">Source on GitHub</a></p>
+    <p class="disclaimer">For personal use only. Please respect copyright holders and YouTube's Terms of Service — only download videos you have the right to.</p>
+  </footer>
 
   <script src="app.js"></script>
 </body>

@@ -1,6 +1,8 @@
-# YouTube Downloader
+# QuickTube
 
-A simple webapp for downloading YouTube videos (with quality selection) or extracting audio as MP3, built with Node/Express + yt-dlp.
+A webapp for downloading YouTube videos (with quality selection) or extracting audio as MP3, built with Node/Express + yt-dlp.
+
+Made by [Asif Ahsaan](https://github.com/asifahsaan).
 
 ## Requirements
 

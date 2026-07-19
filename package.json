@@ -1,7 +1,7 @@
 {
-  "name": "youtube-downloader",
+  "name": "quicktube",
   "version": "1.0.0",
-  "description": "A simple webapp to download YouTube videos and audio using yt-dlp",
+  "description": "QuickTube — download YouTube videos and audio (MP3) using yt-dlp",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
