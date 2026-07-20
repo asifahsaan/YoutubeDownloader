@@ -46,6 +46,12 @@ body {
   letter-spacing: -0.02em;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .header-link {
   color: var(--muted);
   text-decoration: none;
@@ -53,6 +59,19 @@ body {
 }
 
 .header-link:hover { color: var(--text); }
+
+#installBtn.header-link {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#installBtn.header-link:hover { background: var(--accent-hover); color: white; }
 
 .container {
   flex: 1;

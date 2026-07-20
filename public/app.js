@@ -195,3 +195,34 @@ clearHistoryBtn.addEventListener('click', () => {
 });
 
 renderHistory();
+
+// --- PWA: service worker + install prompt ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+const installBtn = document.getElementById('installBtn');
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  installBtn.classList.remove('hidden');
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  installBtn.disabled = true;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installBtn.classList.add('hidden');
+  installBtn.disabled = false;
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.classList.add('hidden');
+  deferredInstallPrompt = null;
+});

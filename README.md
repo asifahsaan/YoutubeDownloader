@@ -56,6 +56,16 @@ This repo includes a `Dockerfile` (installs Node, yt-dlp, and ffmpeg) and a `ren
 3. Deploy. Render assigns a public URL like `https://youtube-downloader-xxxx.onrender.com`.
 4. Free tier notes: the service spins down after inactivity, so the first request after idling takes ~30s to wake up. Downloaded files live on ephemeral disk and are lost on redeploy/restart.
 
+## Installing as an app (Android / Samsung, etc.)
+
+QuickTube is a Progressive Web App (PWA) — no app store needed.
+
+1. Open your deployed QuickTube URL in **Chrome** (or Samsung Internet) on your phone.
+2. Tap the **Install App** button in the header, or use the browser menu (⋮) → **Add to Home screen** / **Install app**.
+3. It installs with its own icon and opens full-screen, like a native app, and works over your normal connection (it still needs the server — this isn't an offline downloader).
+
+This also works on desktop Chrome/Edge (look for the install icon in the address bar).
+
 ## Notes
 
 - Only use this for videos you have the right to download; downloading YouTube content may violate YouTube's Terms of Service depending on your use case.
