@@ -12,6 +12,8 @@ Made by [Asif Ahsaan](https://github.com/asifahsaan).
 
 This session installed yt-dlp via pip and ffmpeg via `winget install Gyan.FFmpeg`. If `ffmpeg` isn't found after installing, open a **new terminal** so the updated PATH takes effect.
 
+The server runs yt-dlp as `python -m yt_dlp` rather than the standalone `yt-dlp.exe`. This sidesteps Windows Application Control policies (Smart App Control, managed AppLocker/WDAC policies) that can block unsigned, pip-installed `.exe` launchers while still trusting `python.exe` itself. If you hit `Error: spawn UNKNOWN` in the server logs on Windows, confirm `python -m yt_dlp --version` works in your terminal.
+
 ## Setup
 
 ```

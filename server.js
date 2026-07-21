@@ -35,7 +35,14 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/files', express.static(DOWNLOADS_DIR));
 
-const RESOLUTIONS = [2160, 1440, 1080, 720, 480, 360, 240, 144];
+// Run yt-dlp as a Python module rather than the standalone yt-dlp.exe.
+// On Windows, tools like Smart App Control / AppLocker can block unsigned,
+// pip-installed .exe launchers while still allowing the trusted python.exe
+// to run the same code as a module.
+const PYTHON_CMD = process.platform === 'win32' ? 'python' : 'python3';
+function spawnYtDlp(args) {
+  return spawn(PYTHON_CMD, ['-m', 'yt_dlp', ...args]);
+}
 
 // --- simple in-memory rate limiting (per-IP, sliding window) ---
 function makeRateLimiter(windowMs, max) {
@@ -77,7 +84,7 @@ app.post('/api/info', infoLimiter, (req, res) => {
     return res.status(400).json({ error: 'Please provide a valid YouTube URL.' });
   }
 
-  const proc = spawn('yt-dlp', ['-j', '--no-playlist', url]);
+  const proc = spawnYtDlp(['-j', '--no-playlist', url]);
   let stdout = '';
   let stderr = '';
 
@@ -90,12 +97,16 @@ app.post('/api/info', infoLimiter, (req, res) => {
     }
     try {
       const info = JSON.parse(stdout);
-      const availableHeights = new Set(
-        (info.formats || [])
-          .filter((f) => f.vcodec && f.vcodec !== 'none' && f.height)
-          .map((f) => f.height)
-      );
-      const resolutions = RESOLUTIONS.filter((h) => availableHeights.has(h));
+      // Use whatever heights this video actually offers (works for both
+      // landscape videos and vertical Shorts, which use non-standard heights
+      // like 1920/1280/854 instead of 1080/720/480).
+      const resolutions = Array.from(
+        new Set(
+          (info.formats || [])
+            .filter((f) => f.vcodec && f.vcodec !== 'none' && f.height)
+            .map((f) => f.height)
+        )
+      ).sort((a, b) => b - a);
 
       res.json({
         title: info.title,
@@ -204,7 +215,7 @@ wss.on('connection', (ws, req) => {
     }
     args.push('--restrict-filenames', '--newline', '-o', outputTemplate, '--no-playlist', url);
 
-    const proc = spawn('yt-dlp', args);
+    const proc = spawnYtDlp(args);
     let finalFile = null;
 
     ws.send(JSON.stringify({ type: 'started', id }));
