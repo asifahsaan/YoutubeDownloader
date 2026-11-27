@@ -40,8 +40,11 @@ app.use('/files', express.static(DOWNLOADS_DIR));
 // pip-installed .exe launchers while still allowing the trusted python.exe
 // to run the same code as a module.
 const PYTHON_CMD = process.platform === 'win32' ? 'python' : 'python3';
+// YouTube now requires a JavaScript runtime to solve its player challenges;
+// without one, downloads fail with HTTP 403. Node is always present here.
+const YTDLP_BASE_ARGS = ['--js-runtimes', `node:${process.execPath}`, '--no-update'];
 function spawnYtDlp(args) {
-  return spawn(PYTHON_CMD, ['-m', 'yt_dlp', ...args]);
+  return spawn(PYTHON_CMD, ['-m', 'yt_dlp', ...YTDLP_BASE_ARGS, ...args]);
 }
 
 // --- simple in-memory rate limiting (per-IP, sliding window) ---
@@ -239,14 +242,20 @@ wss.on('connection', (ws, req) => {
       buffer = lines.pop();
       lines.forEach(handleLine);
     });
+    let stderrText = '';
     proc.stderr.on('data', (chunk) => {
-      buffer += chunk.toString();
+      stderrText = (stderrText + chunk.toString()).slice(-4000);
     });
 
     proc.on('close', (code) => {
       releaseSlot();
       if (code !== 0 || !finalFile) {
-        return ws.send(JSON.stringify({ type: 'error', message: 'Download failed.' }));
+        const errorLine = stderrText.split(/\r?\n/).filter((l) => l.startsWith('ERROR')).pop();
+        console.error(`Download failed (exit ${code}) for ${url}: ${errorLine || stderrText.slice(-500)}`);
+        const message = /HTTP Error 403/.test(stderrText)
+          ? 'YouTube blocked this download (403). Please try again in a moment.'
+          : 'Download failed.';
+        return ws.send(JSON.stringify({ type: 'error', message }));
       }
       const filename = path.basename(finalFile);
       stats.logDownload({
