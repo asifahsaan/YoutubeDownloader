@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>QuickTube</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --border: #2a2e38;
+    --text: #e9eaee;
+    --muted: #9aa0ac;
+    --accent: #e62117;
+    --accent-hover: #ff3b30;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .hidden { display: none !important; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo::after {
+    content: ""; margin-left: 3px;
+    border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent;
+  }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+  .engine {
+    margin-left: auto; font-size: 11px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px; max-width: 55%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #f5a524; flex-shrink: 0; }
+  .engine.ready .dot { background: var(--ok); }
+  .engine.error .dot { background: var(--accent); }
+  .engine.error { color: #ff6b6b; white-space: normal; }
+
+  main { flex: 1; padding: 22px 16px 32px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+
+  .url-field { display: flex; gap: 8px; }
+  input[type="text"] {
+    flex: 1; min-width: 0; padding: 13px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  button {
+    padding: 13px 18px; border-radius: 10px; border: none; background: var(--accent);
+    color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  button:active { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); font-weight: 500; }
+  .btn-ghost:active { background: var(--card); }
+
+  .paste-row { margin-top: 10px; }
+  .paste-row button { padding: 8px 12px; font-size: 13px; }
+
+  .error {
+    color: #ff6b6b; font-size: 14px; margin: 14px 0 0; padding: 10px 12px;
+    background: rgba(230, 33, 23, 0.1); border-radius: 8px;
+  }
+
+  .card {
+    margin-top: 20px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
+  .card-body { padding: 14px; }
+  .card-body h2 { font-size: 16px; margin: 0 0 4px; line-height: 1.3; }
+  .muted { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .options { display: flex; gap: 8px; }
+  select {
+    flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 15px;
+  }
+
+  .progress { margin-top: 14px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s ease; }
+  .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .progress-meta button { padding: 6px 10px; font-size: 12px; }
+
+  .done {
+    margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(52, 211, 153, 0.1);
+    color: var(--ok); font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .done span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .done button { padding: 8px 14px; font-size: 13px; background: var(--ok); color: #06281d; flex-shrink: 0; }
+
+  .tip { margin-top: 26px; padding: 14px; border: 1px dashed var(--border); border-radius: 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .tip strong { color: var(--text); }
+
+  details { margin-top: 26px; border-top: 1px solid var(--border); padding-top: 16px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; display: inline-block; margin-right: 8px; color: var(--muted); transition: transform 0.15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  .history-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .history-actions button { padding: 6px 10px; font-size: 12px; }
+  ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  li .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li .q { color: var(--muted); font-size: 12px; }
+  li button { padding: 6px 12px; font-size: 12px; flex-shrink: 0; }
+  li.empty { color: var(--muted); font-size: 13px; }
+
+  footer { border-top: 1px solid var(--border); padding: 18px 16px 24px; text-align: center; }
+  footer p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  footer .disclaimer { font-size: 11px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo" aria-hidden="true"></div>
+    <span class="brand">QuickTube</span>
+    <div id="engine" class="engine"><span class="dot"></span><span id="engineText">Starting…</span></div>
+  </header>
+
+  <main>
+    <h1>Download YouTube videos &amp; audio</h1>
+    <p class="subtitle">Paste a link, pick a quality, download. Saved to Downloads/QuickTube.</p>
+
+    <div class="url-field">
+      <input id="urlInput" type="text" inputmode="url" placeholder="https://youtube.com/watch?v=..." autocomplete="off" />
+      <button id="fetchBtn">Fetch</button>
+    </div>
+    <div class="paste-row"><button id="pasteBtn" class="btn-ghost">Paste link</button></div>
+
+    <p id="errorMsg" class="error hidden" role="alert"></p>
+
+    <div id="card" class="card hidden">
+      <img id="thumb" alt="" />
+      <div class="card-body">
+        <h2 id="title"></h2>
+        <p id="meta" class="muted"></p>
+        <div class="options">
+          <select id="quality"></select>
+          <button id="downloadBtn">Download</button>
+        </div>
+
+        <div id="progress" class="progress hidden">
+          <div class="bar"><div id="fill" class="fill"></div></div>
+          <div class="progress-meta">
+            <span id="progressText">Starting…</span>
+            <button id="cancelBtn" class="btn-ghost">Cancel</button>
+          </div>
+        </div>
+
+        <div id="done" class="done hidden">
+          <span id="doneText">Saved</span>
+          <button id="openBtn">Open</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>Tip:</strong> in the YouTube app, tap <strong>Share → QuickTube</strong> to send a video straight here.
+    </div>
+
+    <details>
+      <summary>My Downloads</summary>
+      <div class="history-actions"><button id="clearBtn" class="btn-ghost">Clear list</button></div>
+      <ul id="history"></ul>
+    </details>
+  </main>
+
+  <footer>
+    <p>Made by <strong>Asif Ahsaan</strong> · <span id="version"></span></p>
+    <p class="disclaimer">For personal use only. Please respect copyright holders and YouTube's Terms of Service — only download videos you have the right to.</p>
+  </footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const app = window.QuickTubeApp;
+
+  const state = { url: null, info: null, busy: false, engineReady: false, lastUri: null, lastMode: null, lastHeight: null };
+
+  function showError(msg) { $('errorMsg').textContent = msg; $('errorMsg').classList.remove('hidden'); }
+  function clearError() { $('errorMsg').classList.add('hidden'); }
+
+  function formatDuration(sec) {
+    sec = Math.round(sec || 0);
+    if (!sec) return '';
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    $('fetchBtn').disabled = busy;
+    $('downloadBtn').disabled = busy;
+    $('quality').disabled = busy;
+  }
+
+  function fetchInfo() {
+    const url = $('urlInput').value.trim();
+    clearError();
+    if (!url) return showError('Paste a YouTube link first.');
+    if (state.busy) return;
+    state.url = url;
+    $('card').classList.add('hidden');
+    $('done').classList.add('hidden');
+    $('progress').classList.add('hidden');
+    setBusy(true);
+    $('fetchBtn').textContent = state.engineReady ? 'Loading…' : 'Waiting…';
+    app.getInfo(url);
+  }
+
+  function startDownload() {
+    if (!state.info || state.busy) return;
+    clearError();
+    const selected = $('quality').value;
+    const mode = selected === 'audio' ? 'audio' : 'video';
+    const height = mode === 'audio' ? 0 : Number(selected);
+    state.lastMode = mode;
+    state.lastHeight = height;
+    $('done').classList.add('hidden');
+    $('progress').classList.remove('hidden');
+    $('fill').style.width = '0%';
+    $('progressText').textContent = 'Starting…';
+    $('cancelBtn').classList.remove('hidden');
+    setBusy(true);
+    app.download(state.url, mode, height);
+  }
+
+  // ----- Callbacks from Android -----
+  window.qt = {
+    onEngine(engineState, message) {
+      state.engineReady = engineState === 'ready';
+      $('engine').className = 'engine ' + engineState;
+      $('engineText').textContent = message;
+    },
+    onShared(url) {
+      $('urlInput').value = url;
+      fetchInfo();
+    },
+    onInfo(info) {
+      state.info = info;
+      setBusy(false);
+      $('fetchBtn').textContent = 'Fetch';
+      $('thumb').src = info.thumbnail || '';
+      $('title').textContent = info.title;
+      $('meta').textContent = [info.uploader, formatDuration(info.duration)].filter(Boolean).join(' · ');
+      const sel = $('quality');
+      sel.innerHTML = '';
+      (info.resolutions || []).forEach((h) => sel.add(new Option(`${h}p`, h)));
+      sel.add(new Option('Audio only (MP3)', 'audio'));
+      // Default to 720p (or the closest below it) to keep files reasonable.
+      const preferred = (info.resolutions || []).find((h) => h <= 720);
+      if (preferred) sel.value = String(preferred);
+      $('card').classList.remove('hidden');
+    },
+    onError(message) {
+      setBusy(false);
+      $('fetchBtn').textContent = 'Fetch';
+      $('progress').classList.add('hidden');
+      showError(message);
+    },
+    onProgress(percent) {
+      $('fill').style.width = `${percent}%`;
+      $('progressText').textContent = `${Math.round(percent)}%`;
+    },
+    onStage(text) {
+      $('fill').style.width = '100%';
+      $('progressText').textContent = text;
+      $('cancelBtn').classList.add('hidden');
+    },
+    onDone(fileName, uri) {
+      setBusy(false);
+      $('progress').classList.add('hidden');
+      state.lastUri = uri;
+      $('doneText').textContent = `Saved: ${fileName}`;
+      $('done').classList.remove('hidden');
+      addToHistory({
+        title: state.info ? state.info.title : fileName,
+        quality: state.lastMode === 'audio' ? 'MP3' : `${state.lastHeight}p`,
+        uri,
+        time: Date.now(),
+      });
+    },
+  };
+
+  // ----- History (stored on this phone only) -----
+  const HISTORY_KEY = 'qt_history';
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; }
+  }
+  function addToHistory(item) {
+    const list = getHistory();
+    list.unshift(item);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) {}
+    renderHistory();
+  }
+  function renderHistory() {
+    const ul = $('history');
+    ul.innerHTML = '';
+    const list = getHistory();
+    if (!list.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'No downloads yet.';
+      ul.appendChild(li);
+      return;
+    }
+    list.forEach((item) => {
+      const li = document.createElement('li');
+      const text = document.createElement('div');
+      text.style.minWidth = '0';
+      const t = document.createElement('div');
+      t.className = 't';
+      t.textContent = item.title;
+      const q = document.createElement('div');
+      q.className = 'q';
+      q.textContent = item.quality;
+      text.append(t, q);
+      const btn = document.createElement('button');
+      btn.className = 'btn-ghost';
+      btn.textContent = 'Open';
+      btn.onclick = () => app.openFile(item.uri);
+      li.append(text, btn);
+      ul.appendChild(li);
+    });
+  }
+
+  // ----- Wire up -----
+  $('fetchBtn').onclick = fetchInfo;
+  $('urlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') fetchInfo(); });
+  $('downloadBtn').onclick = startDownload;
+  $('cancelBtn').onclick = () => app.cancel();
+  $('openBtn').onclick = () => state.lastUri && app.openFile(state.lastUri);
+  $('clearBtn').onclick = () => { try { localStorage.removeItem(HISTORY_KEY); } catch (e) {} renderHistory(); };
+  $('pasteBtn').onclick = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const match = text && text.match(/https?:\/\/\S+/);
+      if (match) { $('urlInput').value = match[0]; fetchInfo(); }
+      else { $('urlInput').focus(); }
+    } catch (e) {
+      // Clipboard read isn't allowed in every WebView; long-press the box to paste instead.
+      $('urlInput').focus();
+    }
+  };
+  try { $('version').textContent = 'v' + app.appVersion(); } catch (e) {}
+  renderHistory();
+</script>
+</body>
+</html>
