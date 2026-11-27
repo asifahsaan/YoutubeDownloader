@@ -58,7 +58,19 @@ This repo includes a `Dockerfile` (installs Node, yt-dlp, and ffmpeg) and a `ren
 3. Deploy. Render assigns a public URL like `https://youtube-downloader-xxxx.onrender.com`.
 4. Free tier notes: the service spins down after inactivity, so the first request after idling takes ~30s to wake up. Downloaded files live on ephemeral disk and are lost on redeploy/restart.
 
-## Installing as an app (Android / Samsung, etc.)
+## Android app (standalone APK)
+
+`android/` holds a native Android app (`com.asifahsaan.quicktube`) that downloads **on the phone itself**: no server or PC needed. It bundles yt-dlp, Python, ffmpeg and QuickJS through [youtubedl-android](https://github.com/yausername/youtubedl-android), and updates yt-dlp to the latest stable version on each launch.
+
+- Finished files go to **Downloads/QuickTube**.
+- In the YouTube app, **Share → QuickTube** sends a video straight to the app.
+- Requires Android 10 or newer.
+
+The APK is built in the cloud by GitHub Actions (`.github/workflows/android-apk.yml`) whenever `android/` changes on `main`, or by hand from **Actions → Android APK → Run workflow**. Download it from the run page under **Artifacts → quicktube-apk**, unzip it, and install the `.apk` on your phone (allow "Install unknown apps" when asked).
+
+Each build is signed with a fresh debug key, so uninstall the old version before installing a newer build.
+
+## Installing as a web app (PWA)
 
 QuickTube is a Progressive Web App (PWA) — no app store needed.
 
